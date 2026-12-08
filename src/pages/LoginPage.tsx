@@ -12,6 +12,8 @@ function LoginPage({ onEntrar }: LoginPageProps) {
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [mostrarPassword, setMostrarPassword] = useState(false)
+  const [mostrarInicio, setMostrarInicio] = useState(true)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
 
@@ -32,6 +34,13 @@ function LoginPage({ onEntrar }: LoginPageProps) {
       setEnviando(false)
     }
   }
+
+  if (mostrarInicio) return (
+    <main className="finis-landing">
+      <nav className="landing-nav"><strong>FINIS</strong><button type="button" onClick={() => setMostrarInicio(false)}>Iniciar sesión</button></nav>
+      <section className="landing-hero"><p className="landing-kicker">FINANZAS PERSONALES Y FAMILIARES</p><h1>Tu dinero,<br /><em>más claro.</em></h1><p>Organiza tus ingresos y gastos, y descubre cómo se mueve tu dinero.</p><button type="button" className="finis-auth-submit landing-action" onClick={() => setMostrarInicio(false)}>Comenzar →</button></section>
+    </main>
+  )
 
   return (
     <div className="finis-auth">
@@ -66,15 +75,15 @@ function LoginPage({ onEntrar }: LoginPageProps) {
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <input
+        <div className="auth-password"><input
           className="finis-auth-input"
           aria-label="Contraseña"
-          type="password"
+          type={mostrarPassword ? 'text' : 'password'}
           placeholder="Contraseña"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-        />
+        /><button type="button" className="auth-password-toggle" aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={mostrarPassword} onClick={() => setMostrarPassword((visible) => !visible)}>{mostrarPassword ? 'Ocultar' : 'Mostrar'}</button></div>
         <button type="submit" disabled={enviando} className="finis-auth-submit">
           {enviando ? 'Enviando...' : registro ? 'Registrarme' : 'Entrar'}
         </button>

@@ -31,6 +31,7 @@ function App() {
   // Estado (useState)
   const [sesion, setSesion] = useState(() => getTokens() !== null)
   const [oscuro, setOscuro] = useState(false)
+  const [menuAbierto, setMenuAbierto] = useState(false)
   const [seccion, setSeccion] = useState<Seccion>('dashboard')
   const [mes, setMes] = useState(hoy.getMonth() + 1)
   const [anio, setAnio] = useState(hoy.getFullYear())
@@ -90,14 +91,16 @@ function App() {
         oscuro={oscuro}
         onCambiarTema={() => setOscuro((o) => !o)}
         onSalir={salir}
+        menuAbierto={menuAbierto}
+        onAlternarMenu={() => setMenuAbierto((abierto) => !abierto)}
       />
 
-      <main className="finis-layout mx-auto grid max-w-7xl grid-cols-1 gap-6 p-4 md:grid-cols-4">
-        <div className="md:col-span-1">
-          <Sidebar seleccionada={seccion} onSeleccionar={(destino) => { setCategoriaInicial(''); setSeccion(destino) }} />
+      <main className={`finis-app-layout ${menuAbierto ? 'menu-abierto' : ''}`}>
+        <div id="menu-principal" className="finis-menu-panel" hidden={!menuAbierto}>
+          <Sidebar seleccionada={seccion} onSeleccionar={(destino) => { setCategoriaInicial(''); setSeccion(destino); setMenuAbierto(false) }} />
         </div>
 
-        <section className="space-y-4 md:col-span-3">
+        <section className="finis-content space-y-4">
           {perfil.loading ? (
             <Spinner />
           ) : perfil.error || !usuario ? (

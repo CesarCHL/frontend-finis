@@ -25,8 +25,7 @@ interface SidebarProps {
 function Sidebar({ seleccionada, onSeleccionar }: SidebarProps) {
   return (
     <aside className="finis-sidebar">
-      <div className="finis-brand">FINIS<span>FINANZAS PERSONALES<br />Y FAMILIARES</span></div>
-      <ul className="flex flex-row flex-wrap gap-2 md:flex-col">
+      <ul className="flex flex-col gap-2">
         {SECCIONES.map((s) => (
           <li key={s.id}>
             <button
