@@ -384,5 +384,11 @@ export const RESTORE_CARD = /* GraphQL */ `
 `
 
 export const UPDATE_MY_NAME = /* GraphQL */ `
-  mutation UpdateMyName($name: String!) { updateMyName(name: $name) }
+  mutation UpdateMyName($name: String!) { updateMyName(name: $name) { id name } }
+`
+
+export const MY_MENU = /* GraphQL */ `
+  query MyMenu {
+    myMenu { order path children { order path } }
+  }
 `

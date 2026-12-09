@@ -18,15 +18,16 @@ const SECCIONES: { id: Seccion; etiqueta: string; icono: string }[] = [
 ]
 
 interface SidebarProps {
+  visibles: Seccion[]
   seleccionada: Seccion
   onSeleccionar: (seccion: Seccion) => void
 }
 
-function Sidebar({ seleccionada, onSeleccionar }: SidebarProps) {
+function Sidebar({ visibles, seleccionada, onSeleccionar }: SidebarProps) {
   return (
     <aside className="finis-sidebar">
       <ul className="flex flex-col gap-2">
-        {SECCIONES.map((s) => (
+        {visibles.flatMap((id) => SECCIONES.filter((s) => s.id === id)).map((s) => (
           <li key={s.id}>
             <button
               type="button"
