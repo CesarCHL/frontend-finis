@@ -1,5 +1,6 @@
 import EstadoVacio from '../components/EstadoVacio'
 import { useState } from 'react'
+import ImportarEstadoCuenta from '../components/ImportarEstadoCuenta'
 import { gql } from '../api/client'
 import { CATEGORIES, CREATE_TRANSACTION, DELETE_TRANSACTION, TRANSACTIONS } from '../api/operations'
 import DetalleMovimiento from '../components/DetalleMovimiento'
@@ -37,7 +38,6 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '' }: M
   const [busqueda, setBusqueda] = useState('')
   const [filtroCategoria, setFiltroCategoria] = useState(categoriaInicial)
   const [detalle, setDetalle] = useState<Movimiento | null>(null)
-
   // Formulario de registro manual
   const [tipo, setTipo] = useState<'EXPENSE' | 'INCOME'>('EXPENSE')
   const [monto, setMonto] = useState('')
@@ -111,6 +111,8 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '' }: M
 
   return (
     <div className="space-y-4">
+      <ImportarEstadoCuenta categorias={categorias} usuario={usuario} alImportar={movs.reload} />
+
       <Panel titulo="Registrar movimiento">
         <form onSubmit={crear} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex gap-2 sm:col-span-2">
