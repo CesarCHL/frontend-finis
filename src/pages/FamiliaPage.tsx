@@ -1,3 +1,4 @@
+import EstadoVacio from '../components/EstadoVacio'
 import { useState } from 'react'
 import { gql } from '../api/client'
 import {
@@ -176,10 +177,7 @@ function FamiliaPage({ usuario, onCambio }: FamiliaPageProps) {
         </>
       ) : (
         <>
-          <p className="text-sm text-slate-500">
-            Aún no tienes familia. Crea una para invitar a tus hijos, o únete con el código que
-            te dieron.
-          </p>
+          <EstadoVacio icono="♧" titulo="Aún no perteneces a una familia" detalle="Crea un grupo para invitar a tus familiares o únete con el código que recibiste." />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Panel titulo="Crear una familia">
               <form onSubmit={crearFamilia} className="flex gap-3">

@@ -1,3 +1,4 @@
+import EstadoVacio from '../components/EstadoVacio'
 import { useState } from 'react'
 import { gql } from '../api/client'
 import { CATEGORIES, CREATE_TRANSACTION, DELETE_TRANSACTION, TRANSACTIONS } from '../api/operations'
@@ -121,11 +122,8 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '' }: M
                   setTipo(t)
                   setCategoriaId('')
                 }}
-                className={`flex-1 rounded-lg px-3 py-2 text-sm ${
-                  tipo === t
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-700'
-                }`}
+                aria-pressed={tipo === t}
+                className="finis-choice flex-1"
               >
                 {ETIQUETA_TIPO[t]}
               </button>
@@ -238,9 +236,22 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '' }: M
         ) : movs.error ? (
           <MensajeError mensaje={movs.error} onReintentar={movs.reload} />
         ) : lista.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500">
-            Sin movimientos en {MESES[periodo.month - 1]}.
-          </p>
+          <EstadoVacio
+            icono="⇄"
+            titulo={busqueda || filtroCategoria ? 'No encontramos coincidencias' : 'Este mes aún no tiene movimientos'}
+            detalle={busqueda || filtroCategoria
+              ? 'Prueba con otra descripción o quita los filtros.'
+              : 'Registra un ingreso o un gasto en el formulario de arriba.'}
+          >
+            {(busqueda || filtroCategoria) && (
+              <button type="button" className="finis-inline-action" onClick={() => {
+                setBusqueda('')
+                setFiltroCategoria('')
+              }}>
+                Limpiar filtros
+              </button>
+            )}
+          </EstadoVacio>
         ) : (
           <>
             <ul className="divide-y divide-slate-200 dark:divide-slate-700">

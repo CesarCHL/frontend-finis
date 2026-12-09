@@ -1,3 +1,4 @@
+import EstadoVacio from '../components/EstadoVacio'
 import { useState } from 'react'
 import { gql } from '../api/client'
 import {
@@ -98,12 +99,12 @@ function PresupuestosPage({ periodo }: PresupuestosPageProps) {
         ) : reporte.error ? (
           <MensajeError mensaje={reporte.error} onReintentar={reporte.reload} />
         ) : (reporte.data?.budgetReport.length ?? 0) === 0 ? (
-          <p className="text-sm text-slate-500">No hay presupuestos para este mes.</p>
+          <EstadoVacio icono="▥" titulo="Define tu primer límite del mes" detalle="Elige una categoría arriba para comparar lo gastado con tu presupuesto." />
         ) : (
           <ul className="space-y-4">
             {reporte.data?.budgetReport.map((b) => (
               <li key={b.categoryId} className="text-sm">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{b.categoryName ?? 'Categoría'}</span>
                   <span>
                     {formatoMoneda(b.spent)} / {formatoMoneda(b.amountLimit)}
@@ -118,7 +119,7 @@ function PresupuestosPage({ periodo }: PresupuestosPageProps) {
                 </div>
                 <div className="mt-1 h-2 rounded bg-slate-200 dark:bg-slate-700">
                   <div
-                    className={`h-2 rounded ${b.exceeded ? 'bg-red-500' : 'bg-emerald-500'}`}
+                    className={`h-2 rounded ${b.exceeded ? 'bg-red-500' : 'bg-[#ad4c1e]'}`}
                     style={{ width: `${Math.min(100, b.percentUsed)}%` }}
                   />
                 </div>
