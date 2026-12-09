@@ -30,6 +30,7 @@ export const ME = /* GraphQL */ `
       id
       name
       email
+      role
       familyRole
       family {
         id
@@ -37,6 +38,7 @@ export const ME = /* GraphQL */ `
         members {
           role
           joinedAt
+          deactivatedAt
           user {
             id
             name
@@ -349,6 +351,8 @@ export const STATEMENT_IMPORT = /* GraphQL */ `
       id status error bank cardLast4 totalsMatch periodStart periodEnd
       rows {
         id occurredAt description amount type cardLast4
+        installment { number total }
+        duplicateOf { occurredAt description }
         suggestedOwner { id name }
         suggestedCategory { id name }
         include locked match
@@ -384,5 +388,45 @@ export const RESTORE_CARD = /* GraphQL */ `
 `
 
 export const UPDATE_MY_NAME = /* GraphQL */ `
-  mutation UpdateMyName($name: String!) { updateMyName(name: $name) }
+  mutation UpdateMyName($name: String!) { updateMyName(name: $name) { id name } }
+`
+
+export const MY_MENU = /* GraphQL */ `
+  query MyMenu {
+    myMenu { order path children { order path } }
+  }
+`
+
+export const DELETE_MY_ACCOUNT = /* GraphQL */ `
+  mutation DeleteMyAccount($password: String!) {
+    deleteMyAccount(password: $password) { outcome }
+  }
+`
+
+export const MY_DELETION_REQUEST = /* GraphQL */ `
+  query MyAccountDeletionRequest {
+    myAccountDeletionRequest { id status expiresAt }
+  }
+`
+
+export const PENDING_DELETION_REQUESTS = /* GraphQL */ `
+  query PendingAccountDeletionRequests {
+    pendingAccountDeletionRequests {
+      id
+      expiresAt
+      requestedBy { name email }
+    }
+  }
+`
+
+export const APPROVE_DELETION = /* GraphQL */ `
+  mutation ApproveAccountDeletion($requestId: ID!) {
+    approveAccountDeletion(requestId: $requestId) { id }
+  }
+`
+
+export const REJECT_DELETION = /* GraphQL */ `
+  mutation RejectAccountDeletion($requestId: ID!) {
+    rejectAccountDeletion(requestId: $requestId) { id }
+  }
 `

@@ -61,7 +61,7 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '', alV
 
   const esPadre = usuario.familyRole === 'PARENT'
   const otros = esPadre
-    ? (usuario.family?.members ?? []).filter((m) => m.user.id !== usuario.id)
+    ? (usuario.family?.members ?? []).filter((m) => m.user.id !== usuario.id && !m.deactivatedAt)
     : []
   const categorias = cats.data?.categories ?? []
   // Para registrar a nombre de otra persona solo sirven las categorías compartidas (globales)
@@ -146,7 +146,7 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '', alV
 
   return (
     <div className="space-y-4">
-      <ImportarEstadoCuenta categorias={categorias} usuario={usuario} alImportar={({ created, occurredAt, ownerId }) => {
+      <ImportarEstadoCuenta categorias={categorias} usuario={usuario} alCrearCategoria={cats.reload} alImportar={({ created, occurredAt, ownerId }) => {
         setBusqueda('')
         setFiltroCategoria('')
         setOrigen('')

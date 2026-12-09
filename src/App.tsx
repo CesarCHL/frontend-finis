@@ -5,7 +5,7 @@ import {
   gql,
   saveTokens,
 } from './api/client'
-import { LOGOUT, ME } from './api/operations'
+import { LOGOUT, ME, MY_MENU } from './api/operations'
 import MensajeError from './components/MensajeError'
 import EditarNombre from './components/EditarNombre'
 import Navbar from './components/Navbar'
@@ -16,6 +16,7 @@ import { INPUT } from './lib/estilos'
 import SelectorAlcance from './components/SelectorAlcance'
 import { argumentosAlcance, opcionesAlcance } from './lib/alcance'
 import { MESES } from './lib/format'
+import { seccionesDelMenu, type MenuItem } from './lib/menu'
 import CategoriasPage from './pages/CategoriasPage'
 import DashboardPage from './pages/DashboardPage'
 import EstablecimientosPage from './pages/EstablecimientosPage'
@@ -57,6 +58,7 @@ function App() {
   const [categoriaInicial, setCategoriaInicial] = useState('')
 
   const perfil = useGql<{ me: Usuario | null }>(ME, undefined, sesion)
+  const menu = useGql<{ myMenu: MenuItem[] }>(MY_MENU, undefined, sesion)
 
   // Ciclo de vida: aplica el tema al <html>
   useEffect(() => {
@@ -91,6 +93,7 @@ function App() {
         onEntrar={() => {
           setSesion(true)
           perfil.reload()
+          menu.reload()
         }}
       />
     )
@@ -118,12 +121,16 @@ function App() {
         <EditarNombre nombreActual={usuario.name} alCerrar={() => setEditandoNombre(false)} alGuardar={() => {
           setEditandoNombre(false)
           perfil.reload()
+        }} alDarseDeBaja={() => {
+          setEditandoNombre(false)
+          saveTokens(null)
+          setSesion(false)
         }} />
       )}
 
       <main className={`finis-app-layout ${menuAbierto ? 'menu-abierto' : ''}`}>
         <div id="menu-principal" className="finis-menu-panel" data-abierto={menuAbierto}>
-          <Sidebar seleccionada={seccion} onSeleccionar={(destino) => { setCategoriaInicial(''); setSeccion(destino); setMenuAbierto(false) }} />
+          <Sidebar visibles={seccionesDelMenu(menu.data?.myMenu)} seleccionada={seccion} onSeleccionar={(destino) => { setCategoriaInicial(''); setSeccion(destino); setMenuAbierto(false) }} />
         </div>
 
         <section className="finis-content space-y-4">
@@ -186,11 +193,11 @@ function App() {
                 />
               )}
               {seccion === 'establecimientos' && <EstablecimientosPage />}
-              {seccion === 'categorias' && <CategoriasPage />}
+              {seccion === 'categorias' && <CategoriasPage esAdmin={usuario.role === 'admin'} />}
               {seccion === 'presupuestos' && <PresupuestosPage periodo={periodo} />}
               {seccion === 'tarjetas' && <TarjetasPage />}
               {seccion === 'familia' && (
-                <FamiliaPage usuario={usuario} onCambio={perfil.reload} />
+                <FamiliaPage usuario={usuario} onCambio={() => { perfil.reload(); menu.reload() }} />
               )}
             </>
           )}
