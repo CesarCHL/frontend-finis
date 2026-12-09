@@ -43,7 +43,11 @@ interface Borrador {
 
 interface TarjetaOmitida { id: string; bank: string; last4: string }
 interface Decision { include?: boolean; categoryId?: string; ownerId?: string }
-interface Props { categorias: Categoria[]; usuario: Usuario; alImportar: () => void }
+interface Props {
+  categorias: Categoria[]
+  usuario: Usuario
+  alImportar: (resultado: { created: number; occurredAt: string; ownerId: string | undefined }) => void
+}
 
 const ERRORES: Record<string, string> = {
   UNSUPPORTED_BANK: 'Solo se admiten estados de cuenta de tarjeta de crédito BBVA.',
@@ -196,7 +200,16 @@ function ImportarEstadoCuenta({ categorias, usuario, alImportar }: Props) {
           })),
         })
         setAviso(`Movimientos importados: ${resultado.created}. Movimientos omitidos: ${resultado.skipped}.`)
-        alImportar()
+        if (resultado.created > 0 && marcadas.length) {
+          const reciente = marcadas.reduce((a, b) =>
+            Date.parse(a.occurredAt) >= Date.parse(b.occurredAt) ? a : b,
+          )
+          alImportar({
+            created: resultado.created,
+            occurredAt: reciente.occurredAt,
+            ownerId: decisiones[reciente.id]?.ownerId ?? reciente.suggestedOwner?.id,
+          })
+        }
       } else {
         await gql(CANCEL_STATEMENT_IMPORT, { id })
         setAviso('Se descartó el borrador.')
