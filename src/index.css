@@ -21,18 +21,108 @@ body { font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { button { transition: transform .18s ease, background-color .18s ease; } button:hover:not(:disabled) { transform: translateY(-3px); } .auth-password-toggle:hover:not(:disabled) { transform: translateY(calc(-50% - 3px)); } }
 @media (min-width: 768px) { .finis-menu-panel { position: sticky; top: 64px; align-self: flex-start; height: calc(100vh - 64px); flex: 0 0 250px; box-shadow: none; }.finis-content { padding: 1.5rem 2rem; } }
 
-.finis-auth { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: #fbf4ed; color: #10203f; }
-.finis-auth-card { width: 100%; max-width: 440px; padding: clamp(1.75rem, 5vw, 3rem); background: #fffaf5; border: 1px solid #eaded4; border-radius: 1rem; box-shadow: 0 18px 55px rgba(61, 39, 23, .06); text-align: center; }
-.finis-auth-brand { font-size: 2.4rem; font-weight: 700; letter-spacing: .2em; }
-.finis-auth-kicker { margin-top: .35rem; font-size: .6rem; font-weight: 700; letter-spacing: .18em; }
-.finis-auth-divider { width: 2.5rem; height: 1px; background: #b65d2b; margin: 1.7rem auto; }
-.finis-auth-title { font-size: 1.75rem; font-weight: 700; }
-.finis-auth-subtitle { margin: .45rem 0 1.6rem; color: #725f53; font-size: .95rem; }
-.finis-auth-input { display: block; width: 100%; margin: .8rem 0; padding: .9rem 1rem; color: #10203f; background: #fffdfa; border: 1px solid #decfc2; border-radius: .55rem; outline: none; }
+.finis-auth {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 0 0, #f2ddc9, transparent 65%), #fbf4ed;
+  color: #10203f;
+}
+.finis-auth-card {
+  width: 100%;
+  max-width: 35rem;
+  align-self: start;
+  padding: clamp(2rem, 12vh, 7rem) clamp(1.5rem, 4vw, 3.5rem) 2.5rem;
+}
+.finis-auth-visual { display: none; }
+
+@media (min-width: 900px) {
+  .finis-auth { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); }
+
+  .finis-auth-visual {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: block;
+    align-self: stretch;
+    width: 100%;
+    background: #64462e;
+  }
+
+  .finis-auth-visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .finis-auth-visual::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 22rem 18rem at var(--luz-x, 50%) var(--luz-y, 50%),
+      #ffe2b747,
+      #ffcc8d1c 45%,
+      transparent 75%
+    );
+    opacity: 0;
+    transition: opacity .28s ease;
+  }
+
+  .finis-auth-visual:hover::after { opacity: 1; }
+}
+
+.finis-auth-brand { color: #ad4c1e; font-size: 1.45rem; font-weight: 700; letter-spacing: .24em; }
+.finis-auth-kicker { margin-top: .55rem; color: #725f53; font-size: .67rem; font-weight: 700; letter-spacing: .14em; }
+.finis-auth-divider { width: 3.5rem; height: 1px; background: #b65d2b; margin: 1.9rem 0 1.55rem; }
+.finis-auth-title { font-size: clamp(2.5rem, 4vw, 3.9rem); font-weight: 400; line-height: 1.08; letter-spacing: -.045em; }
+.finis-auth-subtitle { margin: .6rem 0 1.8rem; color: #725f53; font-size: 1.15rem; font-style: italic; }
+
+.finis-auth-field { display: block; margin-bottom: 1rem; font-weight: 700; }
+.finis-auth-input { display: block; width: 100%; margin-top: .4rem; font-weight: 400; padding: .9rem 1rem; color: #10203f; background: #fffdfa; border: 1px solid #decfc2; border-radius: .55rem; outline: none; }
 .finis-auth-input:focus { border-color: #ad4c1e; box-shadow: 0 0 0 2px rgba(173, 76, 30, .15); }
 .finis-auth-submit { width: 100%; margin-top: .65rem; padding: .9rem; border-radius: .55rem; background: #ad4c1e; color: white; cursor: pointer; }
 .finis-auth-submit:hover { background: #903b16; }.finis-auth-submit:disabled { opacity: .6; cursor: wait; }
-.finis-auth-switch { margin-top: 1.4rem; color: #ad4c1e; cursor: pointer; }.finis-auth-switch:hover { text-decoration: underline; }
+.finis-auth-switch { margin-top: 1.4rem; color: #ad4c1e; cursor: pointer; text-decoration: underline; text-decoration-color: #ad4c1e60; text-underline-offset: .3em; }
+.finis-auth-switch:hover { text-decoration-color: currentColor; }
+
+.finis-auth-arrow { display: inline-block; margin-left: .65rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .finis-auth-heading,
+  .finis-auth-field,
+  .finis-auth-card > .finis-auth-submit,
+  .finis-auth-switch {
+    animation: finis-auth-appear .56s cubic-bezier(.2, .7, .25, 1) both;
+  }
+
+  .finis-auth-field { animation-delay: .13s; }
+  .finis-auth-field:has(.auth-password) { animation-delay: .23s; }
+  .finis-auth-card > .finis-auth-submit { animation-delay: .33s; }
+  .finis-auth-switch { animation-delay: .41s; }
+
+  @keyframes finis-auth-appear {
+    from { opacity: 0; translate: 0 20px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
+.finis-auth-field:focus-within { color: #ad4c1e; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .finis-auth-arrow { transition: transform .22s ease; }
+  .finis-auth-card .finis-auth-submit:hover:not(:disabled) .finis-auth-arrow,
+  .finis-auth-card .finis-auth-submit:focus-visible .finis-auth-arrow {
+    transform: translateX(.65rem);
+  }
+}
 
 /* Identidad editorial del dashboard: crema, tinta y cobre. */
 body { font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; }
