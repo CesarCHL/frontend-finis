@@ -146,7 +146,7 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '', alV
 
   return (
     <div className="space-y-4">
-      <ImportarEstadoCuenta categorias={categorias} usuario={usuario} alImportar={({ created, occurredAt, ownerId }) => {
+      <ImportarEstadoCuenta categorias={categorias} usuario={usuario} alCrearCategoria={cats.reload} alImportar={({ created, occurredAt, ownerId }) => {
         setBusqueda('')
         setFiltroCategoria('')
         setOrigen('')

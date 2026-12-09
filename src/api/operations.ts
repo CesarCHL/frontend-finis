@@ -30,6 +30,7 @@ export const ME = /* GraphQL */ `
       id
       name
       email
+      role
       familyRole
       family {
         id
@@ -349,6 +350,8 @@ export const STATEMENT_IMPORT = /* GraphQL */ `
       id status error bank cardLast4 totalsMatch periodStart periodEnd
       rows {
         id occurredAt description amount type cardLast4
+        installment { number total }
+        duplicateOf { occurredAt description }
         suggestedOwner { id name }
         suggestedCategory { id name }
         include locked match

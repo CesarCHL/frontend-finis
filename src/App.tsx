@@ -189,7 +189,7 @@ function App() {
                 />
               )}
               {seccion === 'establecimientos' && <EstablecimientosPage />}
-              {seccion === 'categorias' && <CategoriasPage />}
+              {seccion === 'categorias' && <CategoriasPage esAdmin={usuario.role === 'admin'} />}
               {seccion === 'presupuestos' && <PresupuestosPage periodo={periodo} />}
               {seccion === 'tarjetas' && <TarjetasPage />}
               {seccion === 'familia' && (

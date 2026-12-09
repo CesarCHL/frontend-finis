@@ -15,7 +15,10 @@ import { useGql } from '../hooks/useGql'
 import { BOTON, BOTON_PELIGRO, INPUT } from '../lib/estilos'
 import type { Categoria, GrupoComercio } from '../types/finis'
 
-function CategoriasPage() {
+/** Categorías del sistema: el backend no deja borrarlas. */
+const DEL_SISTEMA = ['Sin categorizar', 'Intereses y comisiones', 'Efectivo sin detalle']
+
+function CategoriasPage({ esAdmin }: { esAdmin: boolean }) {
   const cats = useGql<{ categories: Categoria[] }>(CATEGORIES)
   const grupos = useGql<{ merchantGroups: GrupoComercio[] }>(MERCHANT_GROUPS)
 
@@ -42,11 +45,15 @@ function CategoriasPage() {
     setEliminando(true)
     setErrorEliminar('')
     try {
-      await gql(DELETE_CATEGORY, {
+      const { deleteCategory: r } = await gql<{
+        deleteCategory: { movedTransactions: number; deletedBudgets: number }
+      }>(DELETE_CATEGORY, {
         id: porEliminar.id,
         replacementCategoryId: reemplazo || null,
       })
-      setAviso(`Se eliminó «${porEliminar.name}».`)
+      setAviso(
+        `Se eliminó «${porEliminar.name}». Movimientos movidos: ${r.movedTransactions}. Presupuestos borrados: ${r.deletedBudgets}.`,
+      )
       setPorEliminar(null)
       cats.reload()
     } catch (err) {
@@ -102,7 +109,7 @@ function CategoriasPage() {
             <span className="text-xs text-slate-500">
               · {c.type.toLowerCase() === 'income' ? 'ingreso' : 'gasto'}
             </span>
-            {permitirEliminar && (
+            {permitirEliminar && !DEL_SISTEMA.includes(c.name) && (
               <button
                 type="button"
                 className={`${BOTON_PELIGRO} ml-2`}
@@ -151,7 +158,7 @@ function CategoriasPage() {
             {lista(propias, "Crea tu primera categoría personalizada con el formulario de arriba.", true)}
           </Panel>
           <Panel titulo="Categorías del sistema (solo lectura)">
-            {lista(sistema, 'No hay categorías del sistema.')}
+            {lista(sistema, 'No hay categorías del sistema.', esAdmin)}
           </Panel>
         </>
       )}

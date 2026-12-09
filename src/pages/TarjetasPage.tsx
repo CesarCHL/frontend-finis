@@ -1,7 +1,7 @@
 import EstadoVacio from '../components/EstadoVacio'
 import { useState } from 'react'
 import { gql } from '../api/client'
-import { ADD_CARD, DELETE_CARD, MY_CARDS } from '../api/operations'
+import { ADD_CARD, DELETE_CARD, IGNORED_CARDS, MY_CARDS, RESTORE_CARD } from '../api/operations'
 import MensajeError from '../components/MensajeError'
 import Panel from '../components/Panel'
 import Spinner from '../components/Spinner'
@@ -11,6 +11,7 @@ import type { Tarjeta } from '../types/finis'
 
 function TarjetasPage() {
   const tarjetas = useGql<{ myCards: Tarjeta[] }>(MY_CARDS)
+  const omitidas = useGql<{ ignoredCards: { id: string; bank: string; last4: string }[] }>(IGNORED_CARDS)
   const [banco, setBanco] = useState('')
   const [tipo, setTipo] = useState('DEBIT')
   const [last4, setLast4] = useState('')
@@ -35,6 +36,16 @@ function TarjetasPage() {
     try {
       await gql(DELETE_CARD, { id })
       tarjetas.reload()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
+
+  async function incluir(id: string) {
+    setError('')
+    try {
+      await gql(RESTORE_CARD, { id })
+      omitidas.reload()
     } catch (err) {
       setError((err as Error).message)
     }
@@ -103,6 +114,24 @@ function TarjetasPage() {
           </div>
         )}
       </Panel>
+
+      {omitidas.error && <MensajeError mensaje={omitidas.error} onReintentar={omitidas.reload} />}
+      {(omitidas.data?.ignoredCards.length ?? 0) > 0 && (
+        <Panel titulo="Tarjetas omitidas">
+          <ul className="divide-y divide-slate-200 text-sm dark:divide-slate-700">
+            {omitidas.data?.ignoredCards.map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-3 py-2">
+                <span>
+                  {c.bank} •••• {c.last4}
+                </span>
+                <button type="button" className="finis-inline-action !mt-0" onClick={() => incluir(c.id)}>
+                  Volver a incluir
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
     </div>
   )
 }

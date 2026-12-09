@@ -18,6 +18,7 @@ export interface Usuario {
   id: string
   name: string
   email: string
+  role: string
   familyRole: FamilyRole | null
   family: { id: string; name: string; members: FamilyMember[] } | null
 }

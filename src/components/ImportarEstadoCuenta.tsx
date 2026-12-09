@@ -3,6 +3,7 @@ import { gql, subirEstadoCuenta } from '../api/client'
 import {
   CANCEL_STATEMENT_IMPORT,
   CONFIRM_STATEMENT_IMPORT,
+  CREATE_CATEGORY,
   IGNORED_CARDS,
   IGNORE_CARD,
   RESTORE_CARD,
@@ -27,6 +28,8 @@ interface Fila {
   match: string
   locked: boolean
   include: boolean
+  installment: { number: number; total: number } | null
+  duplicateOf: { occurredAt: string; description: string } | null
 }
 
 interface Borrador {
@@ -46,6 +49,7 @@ interface Decision { include?: boolean; categoryId?: string; ownerId?: string }
 interface Props {
   categorias: Categoria[]
   usuario: Usuario
+  alCrearCategoria: () => void
   alImportar: (resultado: { created: number; occurredAt: string; ownerId: string | undefined }) => void
 }
 
@@ -73,7 +77,7 @@ async function leerBorrador(id: string): Promise<Borrador> {
   return statementImport
 }
 
-function ImportarEstadoCuenta({ categorias, usuario, alImportar }: Props) {
+function ImportarEstadoCuenta({ categorias, usuario, alCrearCategoria, alImportar }: Props) {
   const [archivo, setArchivo] = useState<File | null>(null)
   const [password, setPassword] = useState('')
   const [id, setId] = useState<string | null>(null)
@@ -84,6 +88,7 @@ function ImportarEstadoCuenta({ categorias, usuario, alImportar }: Props) {
   const [errorConsulta, setErrorConsulta] = useState('')
   const [aviso, setAviso] = useState('')
   const [reintento, setReintento] = useState(0)
+  const [nuevaCategoria, setNuevaCategoria] = useState('')
   const listo = borrador?.status === 'READY'
   const omitidas = useGql<{ ignoredCards: TarjetaOmitida[] }>(IGNORED_CARDS, undefined, listo)
 
@@ -177,10 +182,25 @@ function ImportarEstadoCuenta({ categorias, usuario, alImportar }: Props) {
       !(decision?.categoryId ?? fila.suggestedCategory?.id)
   })
   const sinTitular = marcadas.some((fila) => !(decisiones[fila.id]?.ownerId ?? fila.suggestedOwner?.id))
+  const faltaIngreso = marcadas.some(
+    (fila) => fila.type === 'INCOME' && !(decisiones[fila.id]?.categoryId ?? fila.suggestedCategory?.id),
+  )
   const puedeEnviar = !id || borrador?.status === 'FAILED'
   const tarjetas = [...new Set(
     borrador?.rows.map((fila) => fila.cardLast4 ?? borrador.cardLast4).filter((last4): last4 is string => Boolean(last4)),
   )]
+
+  async function crearCategoriaIngreso(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    try {
+      await gql(CREATE_CATEGORY, { name: nuevaCategoria.trim(), type: 'income', isGlobal: false })
+      setNuevaCategoria('')
+      alCrearCategoria()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
 
   async function terminar(confirmar: boolean) {
     if (!id || ocupado) return
@@ -329,8 +349,14 @@ function ImportarEstadoCuenta({ categorias, usuario, alImportar }: Props) {
                     <p className="mt-1 text-sm">
                       {[formatoFecha(fila.occurredAt), ETIQUETA_TIPO[fila.type],
                         (fila.cardLast4 ?? borrador.cardLast4) && `•••• ${fila.cardLast4 ?? borrador.cardLast4}`,
+                        fila.installment && `Mensualidad ${fila.installment.number} de ${fila.installment.total}`,
                         fila.suggestedOwner?.name, ETIQUETAS[fila.match]].filter(Boolean).join(' · ')}
                     </p>
+                    {fila.match === 'POSSIBLE_DUPLICATE' && fila.duplicateOf && (
+                      <p className="text-sm">
+                        Se parece a: {fila.duplicateOf.description} ({formatoFecha(fila.duplicateOf.occurredAt)})
+                      </p>
+                    )}
                     {incluye && (
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         {usuario.familyRole === 'PARENT' && usuario.family && (
@@ -370,6 +396,14 @@ function ImportarEstadoCuenta({ categorias, usuario, alImportar }: Props) {
                 )
               })}
             </ul>
+            {faltaIngreso && (
+              <form onSubmit={crearCategoriaIngreso} className="flex flex-wrap gap-2">
+                <input className={`${INPUT} sm:!w-auto sm:flex-1`} aria-label="Nueva categoría de ingreso"
+                  placeholder="Nueva categoría de ingreso" value={nuevaCategoria}
+                  onChange={(e) => setNuevaCategoria(e.target.value)} required />
+                <button type="submit" className="finis-choice">Crear categoría</button>
+              </form>
+            )}
             {sinCategoria && <p role="status">Elige una categoría para los ingresos y los movimientos cuyo titular cambiaste.</p>}
             {sinTitular && <p role="status">Elige el titular de cada movimiento marcado.</p>}
             <button type="button" className={BOTON} disabled={ocupado || !marcadas.length || sinCategoria || sinTitular}
