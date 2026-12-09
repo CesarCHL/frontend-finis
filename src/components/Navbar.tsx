@@ -15,7 +15,7 @@ function Navbar({ nombre, oscuro, onCambiarTema, onSalir, onEditarNombre, menuAb
       <div className="flex items-center gap-3 text-sm">
         {onEditarNombre && (
           <button type="button" className="finis-top-button max-w-36 truncate sm:max-w-56"
-            aria-label="Cambiar nombre" title="Cambiar nombre" onClick={onEditarNombre}>
+            aria-label="Mi cuenta" title="Mi cuenta" onClick={onEditarNombre}>
             Hola, {nombre || 'Mi perfil'}
           </button>
         )}

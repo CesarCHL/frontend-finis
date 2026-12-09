@@ -1,4 +1,5 @@
 import EstadoVacio from '../components/EstadoVacio'
+import SolicitudesBaja from '../components/SolicitudesBaja'
 import { useState } from 'react'
 import { gql } from '../api/client'
 import {
@@ -119,6 +120,7 @@ function FamiliaPage({ usuario, onCambio }: FamiliaPageProps) {
                   <span>
                     {m.user.name}
                     {m.user.id === usuario.id && ' (tú)'}
+                    {m.deactivatedAt && ' · Inactivo'}
                     <span className="block text-xs text-slate-500">
                       {ROL[m.role]} · {m.user.email}
                     </span>
@@ -139,6 +141,8 @@ function FamiliaPage({ usuario, onCambio }: FamiliaPageProps) {
               Salir de la familia
             </button>
           </Panel>
+
+          {esPadre && <SolicitudesBaja onCambio={onCambio} />}
 
           {esPadre && (
             <Panel titulo="Invitar a alguien">

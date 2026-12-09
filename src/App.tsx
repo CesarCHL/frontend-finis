@@ -121,6 +121,10 @@ function App() {
         <EditarNombre nombreActual={usuario.name} alCerrar={() => setEditandoNombre(false)} alGuardar={() => {
           setEditandoNombre(false)
           perfil.reload()
+        }} alDarseDeBaja={() => {
+          setEditandoNombre(false)
+          saveTokens(null)
+          setSesion(false)
         }} />
       )}
 

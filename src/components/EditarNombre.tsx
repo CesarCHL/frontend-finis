@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { gql } from '../api/client'
 import { UPDATE_MY_NAME } from '../api/operations'
 import { BOTON, INPUT } from '../lib/estilos'
+import EliminarCuenta from './EliminarCuenta'
 import MensajeError from './MensajeError'
 import Modal from './Modal'
 
@@ -9,9 +10,10 @@ interface Props {
   nombreActual: string
   alCerrar: () => void
   alGuardar: () => void
+  alDarseDeBaja: () => void
 }
 
-function EditarNombre({ nombreActual, alCerrar, alGuardar }: Props) {
+function EditarNombre({ nombreActual, alCerrar, alGuardar, alDarseDeBaja }: Props) {
   const [nombre, setNombre] = useState(nombreActual)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -33,7 +35,7 @@ function EditarNombre({ nombreActual, alCerrar, alGuardar }: Props) {
   }
 
   return (
-    <Modal titulo="Cambiar nombre" onCerrar={() => { if (!guardando) alCerrar() }}>
+    <Modal titulo="Mi cuenta" onCerrar={() => { if (!guardando) alCerrar() }}>
       <form className="space-y-4" onSubmit={guardar}>
         <label className="block text-sm">
           Nombre
@@ -48,6 +50,7 @@ function EditarNombre({ nombreActual, alCerrar, alGuardar }: Props) {
           </button>
         </div>
       </form>
+      <EliminarCuenta alDarseDeBaja={alDarseDeBaja} />
     </Modal>
   )
 }

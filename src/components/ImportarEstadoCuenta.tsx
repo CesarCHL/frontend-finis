@@ -370,7 +370,7 @@ function ImportarEstadoCuenta({ categorias, usuario, alCrearCategoria, alImporta
                               })
                             }}>
                               <option value="" disabled>Elige al titular</option>
-                              {usuario.family.members.map(({ user }) => (
+                              {usuario.family.members.filter((m) => !m.deactivatedAt).map(({ user }) => (
                                 <option value={user.id} key={user.id}>{user.name}</option>
                               ))}
                             </select>

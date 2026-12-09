@@ -11,6 +11,7 @@ export type CardKind = 'DEBIT' | 'CREDIT'
 export interface FamilyMember {
   role: FamilyRole
   joinedAt: string
+  deactivatedAt: string | null
   user: { id: string; name: string; email: string }
 }
 

@@ -12,7 +12,7 @@ export function opcionesAlcance(usuario: Usuario) {
     { valor: 'yo', etiqueta: 'Yo' },
     ...familia.members
       .filter((m) => m.user.id !== usuario.id)
-      .map((m) => ({ valor: m.user.id, etiqueta: m.user.name })),
+      .map((m) => ({ valor: m.user.id, etiqueta: m.deactivatedAt ? `${m.user.name} (inactivo)` : m.user.name })),
     { valor: 'familia', etiqueta: 'Toda la familia' },
   ]
 }

@@ -38,6 +38,7 @@ export const ME = /* GraphQL */ `
         members {
           role
           joinedAt
+          deactivatedAt
           user {
             id
             name
@@ -393,5 +394,39 @@ export const UPDATE_MY_NAME = /* GraphQL */ `
 export const MY_MENU = /* GraphQL */ `
   query MyMenu {
     myMenu { order path children { order path } }
+  }
+`
+
+export const DELETE_MY_ACCOUNT = /* GraphQL */ `
+  mutation DeleteMyAccount($password: String!) {
+    deleteMyAccount(password: $password) { outcome }
+  }
+`
+
+export const MY_DELETION_REQUEST = /* GraphQL */ `
+  query MyAccountDeletionRequest {
+    myAccountDeletionRequest { id status expiresAt }
+  }
+`
+
+export const PENDING_DELETION_REQUESTS = /* GraphQL */ `
+  query PendingAccountDeletionRequests {
+    pendingAccountDeletionRequests {
+      id
+      expiresAt
+      requestedBy { name email }
+    }
+  }
+`
+
+export const APPROVE_DELETION = /* GraphQL */ `
+  mutation ApproveAccountDeletion($requestId: ID!) {
+    approveAccountDeletion(requestId: $requestId) { id }
+  }
+`
+
+export const REJECT_DELETION = /* GraphQL */ `
+  mutation RejectAccountDeletion($requestId: ID!) {
+    rejectAccountDeletion(requestId: $requestId) { id }
   }
 `

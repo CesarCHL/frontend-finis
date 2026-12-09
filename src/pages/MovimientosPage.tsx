@@ -61,7 +61,7 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '', alV
 
   const esPadre = usuario.familyRole === 'PARENT'
   const otros = esPadre
-    ? (usuario.family?.members ?? []).filter((m) => m.user.id !== usuario.id)
+    ? (usuario.family?.members ?? []).filter((m) => m.user.id !== usuario.id && !m.deactivatedAt)
     : []
   const categorias = cats.data?.categories ?? []
   // Para registrar a nombre de otra persona solo sirven las categorías compartidas (globales)
