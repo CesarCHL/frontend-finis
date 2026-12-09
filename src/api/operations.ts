@@ -286,6 +286,16 @@ export const CREATE_CATEGORY = /* GraphQL */ `
   }
 `
 
+export const DELETE_CATEGORY = /* GraphQL */ `
+  mutation DeleteCategory($id: ID!, $replacementCategoryId: ID) {
+    deleteCategory(id: $id, replacementCategoryId: $replacementCategoryId) {
+      deletedId
+      movedTransactions
+      deletedBudgets
+    }
+  }
+`
+
 export const MERCHANTS_LIST = /* GraphQL */ `
   query MerchantsList {
     merchants {
@@ -331,4 +341,44 @@ export const RENAME_MERCHANT = /* GraphQL */ `
       updatedTransactions
     }
   }
+`
+
+export const STATEMENT_IMPORT = /* GraphQL */ `
+  query StatementImport($id: ID!) {
+    statementImport(id: $id) {
+      id status error bank cardLast4 totalsMatch periodStart periodEnd
+      rows {
+        id occurredAt description amount type cardLast4
+        suggestedOwner { id name }
+        suggestedCategory { id name }
+        include locked match
+      }
+    }
+  }
+`
+
+export const CONFIRM_STATEMENT_IMPORT = /* GraphQL */ `
+  mutation ConfirmStatementImport($id: ID!, $rows: [ImportRowDecision!]!) {
+    confirmStatementImport(id: $id, rows: $rows) { created skipped }
+  }
+`
+
+export const CANCEL_STATEMENT_IMPORT = /* GraphQL */ `
+  mutation CancelStatementImport($id: ID!) {
+    cancelStatementImport(id: $id)
+  }
+`
+
+export const IGNORED_CARDS = /* GraphQL */ `
+  query IgnoredCards { ignoredCards { id bank last4 } }
+`
+
+export const IGNORE_CARD = /* GraphQL */ `
+  mutation IgnoreCard($bank: String!, $last4: String!) {
+    ignoreCard(bank: $bank, last4: $last4) { id }
+  }
+`
+
+export const RESTORE_CARD = /* GraphQL */ `
+  mutation RestoreCard($id: ID!) { restoreCard(id: $id) }
 `

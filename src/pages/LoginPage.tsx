@@ -1,10 +1,22 @@
-import { useState } from 'react'
+import { useState, type PointerEvent } from 'react'
+import fotoPresupuesto from '../assets/login-presupuesto.jpg'
 import { gql, saveTokens, type Tokens } from '../api/client'
 import { LOGIN, REGISTER } from '../api/operations'
 import MensajeError from '../components/MensajeError'
 
 interface LoginPageProps {
   onEntrar: () => void
+}
+
+function moverLuz(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse' || !window.matchMedia(
+    '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+  ).matches) return
+
+  const panel = event.currentTarget
+  const { left, top } = panel.getBoundingClientRect()
+  panel.style.setProperty('--luz-x', `${event.clientX - left}px`)
+  panel.style.setProperty('--luz-y', `${event.clientY - top}px`)
 }
 
 function LoginPage({ onEntrar }: LoginPageProps) {
@@ -43,7 +55,7 @@ function LoginPage({ onEntrar }: LoginPageProps) {
   )
 
   return (
-    <div className="finis-auth">
+    <main className="finis-auth">
       <form
         onSubmit={enviar}
         className="finis-auth-card"
@@ -51,41 +63,64 @@ function LoginPage({ onEntrar }: LoginPageProps) {
         <h1 className="finis-auth-brand">FINIS</h1>
         <p className="finis-auth-kicker">FINANZAS PERSONALES Y FAMILIARES</p>
         <div className="finis-auth-divider" />
-        <h2 className="finis-auth-title">
-          {registro ? 'Crea tu cuenta' : 'Inicia sesión'}
-        </h2>
-        <p className="finis-auth-subtitle">{registro ? 'Comienza a organizar tus finanzas.' : 'Tu dinero, más claro.'}</p>
+        <div key={registro ? 'registro' : 'login'} className="finis-auth-heading">
+          <h2 className="finis-auth-title">
+            {registro ? 'Crea tu cuenta' : 'Qué gusto verte'}
+          </h2>
+          <p className="finis-auth-subtitle">
+            {registro ? 'Comienza a organizar tus finanzas.' : 'Consulta tus gastos y presupuestos del mes.'}
+          </p>
+        </div>
         {error && <MensajeError mensaje={error} />}
         {registro && (
+          <label className="finis-auth-field finis-auth-field-name">
+            Nombre
+            <input
+              className="finis-auth-input"
+              autoComplete="name"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              required
+            />
+          </label>
+        )}
+        <label className="finis-auth-field">
+          Correo
           <input
             className="finis-auth-input"
-            aria-label="Nombre"
-            placeholder="Nombre"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
-        )}
-        <input
-          className="finis-auth-input"
-          aria-label="Correo"
-          type="email"
-          placeholder="Correo"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <div className="auth-password"><input
-          className="finis-auth-input"
-          aria-label="Contraseña"
-          type={mostrarPassword ? 'text' : 'password'}
-          placeholder="Contraseña"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        /><button type="button" className="auth-password-toggle" aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={mostrarPassword} onClick={() => setMostrarPassword((visible) => !visible)}>{mostrarPassword ? 'Ocultar' : 'Mostrar'}</button></div>
+        </label>
+        <div className="finis-auth-field">
+          <label htmlFor="finis-password">Contraseña</label>
+          <div className="auth-password">
+            <input
+              id="finis-password"
+              className="finis-auth-input"
+              type={mostrarPassword ? 'text' : 'password'}
+              autoComplete={registro ? 'new-password' : 'current-password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <button
+              type="button"
+              className="auth-password-toggle"
+              aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              aria-pressed={mostrarPassword}
+              onClick={() => setMostrarPassword((visible) => !visible)}
+            >
+              {mostrarPassword ? 'Ocultar' : 'Mostrar'}
+            </button>
+          </div>
+        </div>
         <button type="submit" disabled={enviando} className="finis-auth-submit">
           {enviando ? 'Enviando...' : registro ? 'Registrarme' : 'Entrar'}
+          {!enviando && !registro && <span className="finis-auth-arrow" aria-hidden="true">→</span>}
         </button>
         <button
           type="button"
@@ -95,7 +130,10 @@ function LoginPage({ onEntrar }: LoginPageProps) {
           {registro ? 'Ya tengo cuenta' : 'Crear una cuenta'}
         </button>
       </form>
-    </div>
+      <div className="finis-auth-visual" aria-hidden="true" onPointerMove={moverLuz}>
+        <img src={fotoPresupuesto} alt="" />
+      </div>
+    </main>
   )
 }
 

@@ -1,3 +1,4 @@
+import EstadoVacio from '../components/EstadoVacio'
 import { MERCHANTS_LIST } from '../api/operations'
 import MensajeError from '../components/MensajeError'
 import Panel from '../components/Panel'
@@ -20,9 +21,7 @@ function EstablecimientosPage() {
   return (
     <Panel titulo={`Establecimientos (${merchants.length})`}>
       {merchants.length === 0 ? (
-        <p className="py-4 text-center text-sm text-slate-500">
-          Aún no tienes establecimientos. Aparecerán al nombrar tus gastos automáticos.
-        </p>
+        <EstadoVacio icono="▤" titulo="Aún no hay establecimientos guardados" detalle="Aquí aparecerán los comercios que nombres a partir de tus gastos automáticos." />
       ) : (
         <ul className="space-y-2">
           {merchants.map((m) => (

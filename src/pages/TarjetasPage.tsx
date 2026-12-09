@@ -1,3 +1,4 @@
+import EstadoVacio from '../components/EstadoVacio'
 import { useState } from 'react'
 import { gql } from '../api/client'
 import { ADD_CARD, DELETE_CARD, MY_CARDS } from '../api/operations'
@@ -75,13 +76,13 @@ function TarjetasPage() {
         ) : tarjetas.error ? (
           <MensajeError mensaje={tarjetas.error} onReintentar={tarjetas.reload} />
         ) : (tarjetas.data?.myCards.length ?? 0) === 0 ? (
-          <p className="text-sm text-slate-500">Aún no tienes tarjetas.</p>
+          <EstadoVacio icono="▭" titulo="Aún no has agregado tarjetas" detalle="Usa el formulario de arriba con el banco y los últimos cuatro dígitos." />
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tarjetas.data?.myCards.map((t) => (
               <article
                 key={t.id}
-                className="rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 p-4 text-white shadow"
+                className="finis-bank-card rounded-xl p-4 text-white"
               >
                 <p className="text-xs uppercase opacity-80">
                   {t.kind === 'CREDIT' ? 'Crédito' : 'Débito'} · {t.bank}

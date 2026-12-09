@@ -25,6 +25,16 @@ import PresupuestosPage from './pages/PresupuestosPage'
 import TarjetasPage from './pages/TarjetasPage'
 import type { Usuario } from './types/finis'
 
+const TITULOS: Record<Seccion, string> = {
+  dashboard: 'Resumen',
+  movimientos: 'Movimientos',
+  establecimientos: 'Establecimientos',
+  categorias: 'Categorías y grupos',
+  presupuestos: 'Presupuestos',
+  tarjetas: 'Tarjetas',
+  familia: 'Familia',
+}
+
 function App() {
   const hoy = new Date()
 
@@ -96,7 +106,7 @@ function App() {
       />
 
       <main className={`finis-app-layout ${menuAbierto ? 'menu-abierto' : ''}`}>
-        <div id="menu-principal" className="finis-menu-panel" hidden={!menuAbierto}>
+        <div id="menu-principal" className="finis-menu-panel" data-abierto={menuAbierto}>
           <Sidebar seleccionada={seccion} onSeleccionar={(destino) => { setCategoriaInicial(''); setSeccion(destino); setMenuAbierto(false) }} />
         </div>
 
@@ -110,6 +120,7 @@ function App() {
             />
           ) : (
             <>
+              <h1 className="finis-page-title">{TITULOS[seccion]}</h1>
               {(seccion === 'dashboard' ||
                 seccion === 'movimientos' ||
                 seccion === 'presupuestos') && (
