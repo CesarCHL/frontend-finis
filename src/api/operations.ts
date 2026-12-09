@@ -286,6 +286,16 @@ export const CREATE_CATEGORY = /* GraphQL */ `
   }
 `
 
+export const DELETE_CATEGORY = /* GraphQL */ `
+  mutation DeleteCategory($id: ID!, $replacementCategoryId: ID) {
+    deleteCategory(id: $id, replacementCategoryId: $replacementCategoryId) {
+      deletedId
+      movedTransactions
+      deletedBudgets
+    }
+  }
+`
+
 export const MERCHANTS_LIST = /* GraphQL */ `
   query MerchantsList {
     merchants {
