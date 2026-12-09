@@ -7,6 +7,7 @@ import {
 } from './api/client'
 import { LOGOUT, ME } from './api/operations'
 import MensajeError from './components/MensajeError'
+import EditarNombre from './components/EditarNombre'
 import Navbar from './components/Navbar'
 import Sidebar, { type Seccion } from './components/Sidebar'
 import Spinner from './components/Spinner'
@@ -35,6 +36,12 @@ const TITULOS: Record<Seccion, string> = {
   familia: 'Familia',
 }
 
+const formatoPeriodo = new Intl.DateTimeFormat('es-MX', {
+  year: 'numeric',
+  month: 'numeric',
+  timeZone: 'America/Mexico_City',
+})
+
 function App() {
   const hoy = new Date()
 
@@ -42,6 +49,7 @@ function App() {
   const [sesion, setSesion] = useState(() => getTokens() !== null)
   const [oscuro, setOscuro] = useState(false)
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [editandoNombre, setEditandoNombre] = useState(false)
   const [seccion, setSeccion] = useState<Seccion>('dashboard')
   const [mes, setMes] = useState(hoy.getMonth() + 1)
   const [anio, setAnio] = useState(hoy.getFullYear())
@@ -101,9 +109,17 @@ function App() {
         oscuro={oscuro}
         onCambiarTema={() => setOscuro((o) => !o)}
         onSalir={salir}
+        onEditarNombre={usuario ? () => setEditandoNombre(true) : undefined}
         menuAbierto={menuAbierto}
         onAlternarMenu={() => setMenuAbierto((abierto) => !abierto)}
       />
+
+      {editandoNombre && usuario && (
+        <EditarNombre nombreActual={usuario.name} alCerrar={() => setEditandoNombre(false)} alGuardar={() => {
+          setEditandoNombre(false)
+          perfil.reload()
+        }} />
+      )}
 
       <main className={`finis-app-layout ${menuAbierto ? 'menu-abierto' : ''}`}>
         <div id="menu-principal" className="finis-menu-panel" data-abierto={menuAbierto}>
@@ -156,7 +172,18 @@ function App() {
                 <DashboardPage periodo={periodo} alcance={alcance} onVerMovimientos={(categoriaId) => { setCategoriaInicial(categoriaId ?? ''); setSeccion('movimientos') }} />
               )}
               {seccion === 'movimientos' && (
-                <MovimientosPage periodo={periodo} alcance={alcance} usuario={usuario} categoriaInicial={categoriaInicial} />
+                <MovimientosPage
+                  periodo={periodo}
+                  alcance={alcance}
+                  usuario={usuario}
+                  categoriaInicial={categoriaInicial}
+                  alVerImportados={(fecha, ownerId) => {
+                    const parts = formatoPeriodo.formatToParts(new Date(fecha))
+                    setMes(Number(parts.find((part) => part.type === 'month')?.value))
+                    setAnio(Number(parts.find((part) => part.type === 'year')?.value))
+                    setAlcanceSel(ownerId && ownerId !== usuario.id ? ownerId : 'yo')
+                  }}
+                />
               )}
               {seccion === 'establecimientos' && <EstablecimientosPage />}
               {seccion === 'categorias' && <CategoriasPage />}

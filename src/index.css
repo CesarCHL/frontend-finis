@@ -11,7 +11,7 @@ body { font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; }
 .finis-menu-panel { position: fixed; z-index: 20; left: 0; top: 64px; bottom: 0; width: min(290px, 85vw); overflow-y: auto; background: #fbf4ed; border-right: 1px solid #eaded4; box-shadow: 8px 0 20px #10203f12; }
 .finis-menu-panel[data-abierto="false"] { display: none; }
 .finis-content { flex: 1; min-width: 0; padding: 1rem; }
-.finis-sidebar .finis-nav-link { display: block; }
+.finis-sidebar .finis-nav-link { display: flex; align-items: center; gap: .65rem; }
 .dark .finis-menu-panel { background: #172132; border-color: #39404c; }
 .auth-password { position: relative; }.auth-password .finis-auth-input { padding-right: 5rem; }
 .auth-password-toggle { position: absolute; right: .8rem; top: 50%; transform: translateY(-50%); color: #ad4c1e; font-size: .85rem; cursor: pointer; }

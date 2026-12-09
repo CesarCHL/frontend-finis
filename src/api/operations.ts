@@ -382,3 +382,7 @@ export const IGNORE_CARD = /* GraphQL */ `
 export const RESTORE_CARD = /* GraphQL */ `
   mutation RestoreCard($id: ID!) { restoreCard(id: $id) }
 `
+
+export const UPDATE_MY_NAME = /* GraphQL */ `
+  mutation UpdateMyName($name: String!) { updateMyName(name: $name) }
+`
