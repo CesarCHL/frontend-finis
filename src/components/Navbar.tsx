@@ -1,3 +1,5 @@
+import LogoSecreto from './LogoSecreto'
+
 interface NavbarProps {
   nombre: string
   oscuro: boolean
@@ -11,7 +13,7 @@ interface NavbarProps {
 function Navbar({ nombre, oscuro, onCambiarTema, onSalir, onEditarNombre, menuAbierto, onAlternarMenu }: NavbarProps) {
   return (
     <nav className="finis-navbar sticky top-0 z-10 flex items-center justify-between px-4 py-3">
-      <div className="finis-navbar-start"><button type="button" className="finis-menu-toggle" aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuAbierto} aria-controls="menu-principal" onClick={onAlternarMenu}>☰</button><span className="finis-navbar-name">FINIS</span></div>
+      <div className="finis-navbar-start"><button type="button" className="finis-menu-toggle" aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuAbierto} aria-controls="menu-principal" onClick={onAlternarMenu}>☰</button><span className="finis-navbar-name finis-logo-line"><LogoSecreto />INIS</span></div>
       <div className="flex items-center gap-3 text-sm">
         {onEditarNombre && (
           <button type="button" className="finis-top-button max-w-36 truncate sm:max-w-56"

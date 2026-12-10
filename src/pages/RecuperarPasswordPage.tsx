@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import LogoSecreto from '../components/LogoSecreto'
 import { gql } from '../api/client'
 import { REQUEST_PASSWORD_RESET, RESET_PASSWORD } from '../api/operations'
 import MensajeError from '../components/MensajeError'
@@ -33,7 +34,7 @@ export default function RecuperarPasswordPage({ modo, onVolver }: Props) {
 
   const volver = () => { if (onVolver) onVolver(); else window.location.assign('/') }
   return <main className="finis-auth"><form className="finis-auth-card" onSubmit={enviar}>
-    <h1 className="finis-auth-brand">FINIS</h1><div className="finis-auth-divider" />
+    <h1 className="finis-auth-brand finis-logo-line"><LogoSecreto />INIS</h1><div className="finis-auth-divider" />
     <h2 className="finis-auth-title">{modo === 'solicitar' ? 'Recupera tu contraseña' : 'Nueva contraseña'}</h2>
     {completo ? <p role="status" className="finis-auth-subtitle">{modo === 'solicitar' ? 'Si existe una cuenta con ese correo, recibirás instrucciones para recuperar tu contraseña.' : 'Tu contraseña se actualizó. Ya puedes iniciar sesión.'}</p> : <>
       <p className="finis-auth-subtitle">{modo === 'solicitar' ? 'Escribe el correo que usaste para crear tu cuenta.' : 'Elige una contraseña nueva de al menos 8 caracteres.'}</p>

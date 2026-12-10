@@ -119,8 +119,9 @@ function PresupuestosPage({ periodo }: PresupuestosPageProps) {
                 </div>
                 <div className="mt-1 h-2 rounded bg-slate-200 dark:bg-slate-700">
                   <div
-                    className={`h-2 rounded ${b.exceeded ? 'bg-red-500' : 'bg-[#ad4c1e]'}`}
-                    style={{ width: `${Math.min(100, b.percentUsed)}%` }}
+                    className={`h-2 rounded ${b.exceeded || b.percentUsed >= 100 ? 'bg-red-500' : b.percentUsed >= 80 ? 'bg-amber-500' : 'bg-emerald-600'}`}
+                    style={{ width: `${Math.max(0, Math.min(100, b.percentUsed))}%` }}
+                    role="progressbar" aria-label={`Presupuesto de ${b.categoryName ?? 'categoría'}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.max(0, Math.min(100, b.percentUsed))}
                   />
                 </div>
                 <p className={`text-xs ${b.exceeded ? 'text-red-600' : 'text-slate-500'}`}>
@@ -129,6 +130,7 @@ function PresupuestosPage({ periodo }: PresupuestosPageProps) {
                     ? `excedido por ${formatoMoneda(Math.abs(b.remaining))}`
                     : `quedan ${formatoMoneda(b.remaining)}`}
                 </p>
+                {b.percentUsed >= 80 && !b.exceeded && <p className="text-xs text-amber-700 dark:text-amber-300">{b.percentUsed >= 100 ? 'Has alcanzado el límite de este presupuesto.' : 'Te estás acercando al límite de este presupuesto.'}</p>}
               </li>
             ))}
           </ul>

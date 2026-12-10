@@ -4,6 +4,7 @@ const COLORES = [
 ]
 
 interface Rebanada {
+  id?: string
   etiqueta: string
   valor: number
 }
@@ -11,10 +12,11 @@ interface Rebanada {
 interface GraficaPastelProps {
   datos: Rebanada[]
   centro: string
+  onSeleccionar?: (id: string) => void
 }
 
 /** Gráfica de pastel/dona con conic-gradient (sin librerías). */
-function GraficaPastel({ datos, centro }: GraficaPastelProps) {
+function GraficaPastel({ datos, centro, onSeleccionar }: GraficaPastelProps) {
   const total = datos.reduce((s, d) => s + d.valor, 0)
   const tramos = datos.map((d, i) => {
     const antes = datos.slice(0, i).reduce((suma, x) => suma + x.valor, 0)
@@ -42,7 +44,7 @@ function GraficaPastel({ datos, centro }: GraficaPastelProps) {
               className="inline-block h-3 w-3 rounded-sm"
               style={{ background: COLORES[i % COLORES.length] }}
             />
-            {d.etiqueta} · {((d.valor / total) * 100).toFixed(0)}%
+            {d.id && onSeleccionar ? <button type="button" className="finis-chart-link" onClick={() => onSeleccionar(d.id!)}>{d.etiqueta} · {((d.valor / total) * 100).toFixed(0)}%</button> : <>{d.etiqueta} · {((d.valor / total) * 100).toFixed(0)}%</>}
           </li>
         ))}
       </ul>

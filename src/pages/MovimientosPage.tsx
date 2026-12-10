@@ -1,4 +1,5 @@
 import EstadoVacio from '../components/EstadoVacio'
+import { iconoCategoria } from '../lib/iconoCategoria'
 import { useRef, useState } from 'react'
 import ImportarEstadoCuenta from '../components/ImportarEstadoCuenta'
 import { gql } from '../api/client'
@@ -351,6 +352,7 @@ function MovimientosPage({ periodo, alcance, usuario, categoriaInicial = '', alV
                         onClick={() => setDetalle(m)}
                         className="min-w-0 flex-1 text-left"
                       >
+                        <span className="movement-icon movement-category-icon" aria-hidden="true">{iconoCategoria(m.category?.name)}</span>
                         <p className="truncate font-medium">
                           {m.merchant?.name ?? m.rawDescription ?? m.description ?? 'Sin descripción'}
                         </p>
