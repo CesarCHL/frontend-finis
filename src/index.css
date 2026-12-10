@@ -3,6 +3,12 @@
 /* El modo oscuro se controla con la clase "dark" en <html> (botón de tema). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+.finis-brand-letter { display: inline-block; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .finis-brand-letter { transition: transform .2s ease, color .2s ease; }
+  .finis-brand-letter:hover { transform: translateY(-6px) rotate(-6deg); color: #ad4c1e; }
+}
+
 /* Navegación y acceso: base para pantallas pequeñas. */
 body { font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; }
 .finis-navbar-start { display: flex; align-items: center; gap: .9rem; }

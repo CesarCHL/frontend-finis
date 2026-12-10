@@ -3,6 +3,7 @@ import fotoPresupuesto from '../assets/login-presupuesto.jpg'
 import { gql, saveTokens, type Tokens } from '../api/client'
 import { LOGIN, REGISTER } from '../api/operations'
 import MensajeError from '../components/MensajeError'
+import RecuperarPasswordPage from './RecuperarPasswordPage'
 
 interface LoginPageProps {
   onEntrar: () => void
@@ -21,9 +22,11 @@ function moverLuz(event: PointerEvent<HTMLDivElement>) {
 
 function LoginPage({ onEntrar }: LoginPageProps) {
   const [registro, setRegistro] = useState(false)
+  const [recuperar, setRecuperar] = useState(false)
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmarPassword, setConfirmarPassword] = useState('')
   const [mostrarPassword, setMostrarPassword] = useState(false)
   const [mostrarInicio, setMostrarInicio] = useState(true)
   const [enviando, setEnviando] = useState(false)
@@ -31,6 +34,7 @@ function LoginPage({ onEntrar }: LoginPageProps) {
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
+    if (registro && password !== confirmarPassword) { setError('Las contraseñas no coinciden.'); return }
     setEnviando(true)
     setError('')
     try {
@@ -47,6 +51,8 @@ function LoginPage({ onEntrar }: LoginPageProps) {
     }
   }
 
+  if (recuperar) return <RecuperarPasswordPage modo="solicitar" onVolver={() => setRecuperar(false)} />
+
   if (mostrarInicio) return (
     <main className="finis-landing">
       <nav className="landing-nav"><strong>FINIS</strong><button type="button" onClick={() => setMostrarInicio(false)}>Iniciar sesión</button></nav>
@@ -60,7 +66,7 @@ function LoginPage({ onEntrar }: LoginPageProps) {
         onSubmit={enviar}
         className="finis-auth-card"
       >
-        <h1 className="finis-auth-brand">FINIS</h1>
+        <h1 className="finis-auth-brand" aria-label="FINIS">{'FINIS'.split('').map((letra, indice) => <span className="finis-brand-letter" aria-hidden="true" key={indice}>{letra}</span>)}</h1>
         <p className="finis-auth-kicker">FINANZAS PERSONALES Y FAMILIARES</p>
         <div className="finis-auth-divider" />
         <div key={registro ? 'registro' : 'login'} className="finis-auth-heading">
@@ -118,6 +124,8 @@ function LoginPage({ onEntrar }: LoginPageProps) {
             </button>
           </div>
         </div>
+        {registro && <label className="finis-auth-field">Confirma tu contraseña<input className="finis-auth-input" type={mostrarPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmarPassword} onChange={(e) => setConfirmarPassword(e.target.value)} required /></label>}
+        {!registro && <button type="button" className="finis-auth-switch" onClick={() => { setError(''); setRecuperar(true) }}>¿Olvidaste tu contraseña?</button>}
         <button type="submit" disabled={enviando} className="finis-auth-submit">
           {enviando ? 'Enviando...' : registro ? 'Registrarme' : 'Entrar'}
           {!enviando && !registro && <span className="finis-auth-arrow" aria-hidden="true">→</span>}
