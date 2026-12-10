@@ -22,6 +22,7 @@ import DashboardPage from './pages/DashboardPage'
 import EstablecimientosPage from './pages/EstablecimientosPage'
 import FamiliaPage from './pages/FamiliaPage'
 import LoginPage from './pages/LoginPage'
+import RecuperarPasswordPage from './pages/RecuperarPasswordPage'
 import MovimientosPage from './pages/MovimientosPage'
 import PresupuestosPage from './pages/PresupuestosPage'
 import TarjetasPage from './pages/TarjetasPage'
@@ -44,6 +45,11 @@ const formatoPeriodo = new Intl.DateTimeFormat('es-MX', {
 })
 
 function App() {
+  if (window.location.pathname === '/restablecer-contrasena') return <RecuperarPasswordPage modo="restablecer" />
+  return <Aplicacion />
+}
+
+function Aplicacion() {
   const hoy = new Date()
 
   // Estado (useState)
